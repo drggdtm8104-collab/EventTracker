@@ -27,11 +27,15 @@ try{var old=JSON.parse(sessionStorage.getItem(key));sessionStorage.removeItem(ke
 var mons=[].slice.call(document.querySelectorAll('.mon')),mi=0;
 function day(m,d){m.classList.toggle('open',!!d&&!!m.querySelector('.info[data-d="'+d+'"]'));[].forEach.call(m.querySelectorAll('.cal>button'),function(b){b.classList.toggle('pickd',b.value===d)});
 [].forEach.call(m.querySelectorAll('.info'),function(x){x.hidden=x.getAttribute('data-d')!==d})}
-function month(i){mi=i;mons.forEach(function(m,n){m.classList.toggle('on',n===i);day(m,'')})}
+// 詳細は表の下に続く。押した日付が画面に残る範囲で、詳細が見えるところまで送る
+function reveal(m,how){var p=m.closest('.pane'),x=m.querySelector('.info:not([hidden])'),r=p.getBoundingClientRect();
+var go=x?p.scrollTop+Math.min(x.getBoundingClientRect().bottom-r.bottom+parseFloat(getComputedStyle(p).paddingBottom),m.querySelector('.pickd').getBoundingClientRect().top-r.top-4):0;
+p.scrollTo({top:Math.max(0,go),behavior:how||'smooth'})}
+function month(i){mi=i;mons.forEach(function(m,n){m.classList.toggle('on',n===i);day(m,'')});mons[i].closest('.pane').scrollTop=0}
 mons.forEach(function(m,i){m.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
-if(b.className==='prev')month(i-1);else if(b.className==='next')month(i+1);else day(m,b.classList.contains('pickd')?'':b.value)});
+if(b.className==='prev')month(i-1);else if(b.className==='next')month(i+1);else{day(m,b.classList.contains('pickd')?'':b.value);reveal(m)}});
 m.querySelector('.prev').disabled=!i;m.querySelector('.next').disabled=i===mons.length-1});
-if(mons.length){try{var at=JSON.parse(sessionStorage.getItem('cal'));sessionStorage.removeItem('cal');if(at&&mons[at[0]]){month(at[0]);day(mons[mi],at[1])}}catch(e){}
+if(mons.length){try{var at=JSON.parse(sessionStorage.getItem('cal'));sessionStorage.removeItem('cal');if(at&&mons[at[0]]){month(at[0]);day(mons[mi],at[1]);reveal(mons[mi],'instant')}}catch(e){}
 var keepCal=function(){try{var p=mons[mi].querySelector('.pickd');sessionStorage.setItem('cal',JSON.stringify([mi,p?p.value:'']))}catch(x){}};
 document.addEventListener('keep',keepCal);document.querySelector('.months').addEventListener('click',function(e){if(e.target.closest('a'))keepCal()})}
 // 公演を選ぶ欄: 選ぶまでボタンを押せないようにし、まとめて選べるようにする
