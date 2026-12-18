@@ -1,6 +1,11 @@
 window.ETpage=function(document,history,addEventListener){
 (function(){
 var box=document.querySelector('.swipe');if(!box)return;
+// アーティストの絞り込み: 選んだあとも開いたままにし、外を押したら閉じる
+var pk=document.querySelector('.picker');
+if(pk){try{if(sessionStorage.getItem('pickOpen')){pk.open=true;sessionStorage.removeItem('pickOpen')}}catch(e){}
+pk.addEventListener('submit',function(){try{sessionStorage.setItem('pickOpen','1')}catch(e){}});
+document.addEventListener('click',function(e){if(pk.open&&!pk.contains(e.target))pk.open=false})}
 var panes=[].slice.call(box.children),tabs=[].slice.call(document.querySelectorAll('.sort a')),cur,timer;
 function mark(i){tabs.forEach(function(t,n){t.className=n===i?'on':''})}
 function near(){return Math.max(0,Math.min(panes.length-1,Math.round(box.scrollLeft/box.clientWidth)))}
