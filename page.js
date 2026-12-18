@@ -27,7 +27,14 @@ try{var old=JSON.parse(sessionStorage.getItem(key));sessionStorage.removeItem(ke
 var mons=[].slice.call(document.querySelectorAll('.mon')),mi=0;
 function day(m,d){[].forEach.call(m.querySelectorAll('.cal>button'),function(b){b.classList.toggle('pickd',b.value===d)});
 [].forEach.call(m.querySelectorAll('.info'),function(x){var on=x.getAttribute('data-d')===d;if(on&&!x.open)x.showModal();if(!on&&x.open)x.close()})}
-function month(i){mi=i;mons.forEach(function(m,n){m.classList.toggle('on',n===i);day(m,'')})}
+function month(i){mi=i;mons.forEach(function(m,n){m.classList.toggle('on',n===i);day(m,'')});fit(mons[i])}
+// 日付の枠に3行入らない画面では、名前を減らして最後の行を「+N」にする
+function fit(m){if(!m)return;[].forEach.call(m.querySelectorAll('.cal>button.has'),function(b){
+if(b._h===undefined)b._h=b.innerHTML;else b.innerHTML=b._h;var n=+b.getAttribute('data-n');
+while(b.scrollHeight>b.clientHeight+1){var it=b.querySelectorAll('i');if(it.length<2)break;it[it.length-1].remove();
+var e=b.querySelector('em'),k=n-it.length+1;if(!e){e=document.createElement('em');b.appendChild(e)}e.textContent='+'+k;e.setAttribute('aria-label','ほか'+k+'件')}})}
+function fitOn(){fit(document.querySelector('.mon.on'))}
+fitOn();addEventListener('resize',fitOn);
 mons.forEach(function(m,i){[].forEach.call(m.querySelectorAll('.info'),function(x){x.addEventListener('close',function(){if(m.querySelector('.pickd')&&m.querySelector('.pickd').value===x.getAttribute('data-d'))day(m,'')})});
 m.addEventListener('click',function(e){if(e.target.className==='info')return day(m,'');var b=e.target.closest('button');if(!b)return;
 if(b.className==='prev')month(i-1);else if(b.className==='next')month(i+1);else if(b.className==='shut')day(m,'');else if(b.classList.contains('has'))day(m,b.value)});
