@@ -53,7 +53,8 @@ function draw(html, scroll) {
   [].forEach.call(b.querySelectorAll('script'), function (s) { s.remove(); });
   document.title = d.title;
   var h1 = b.querySelector('h1');
-  if (h1) { h1.prepend(el('button', { type: 'button', className: 'et-sync', onclick: function () { refresh(true); } })); notes().reverse().forEach(function (n) { h1.after(n); }); }
+  var head = b.querySelector('.head') || h1;   // 更新ボタンはタイトル行の右端、お知らせはタイトル行の下
+  if (head) { head.append(el('button', { type: 'button', className: 'et-sync', onclick: function () { refresh(true); } })); notes().reverse().forEach(function (n) { head.after(n); }); }
   resize = null; dirty = false;
   document.body.replaceWith(b);
   status();
