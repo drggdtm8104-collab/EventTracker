@@ -1,5 +1,5 @@
 // 圏外でも開けるように、アプリ本体をスマホに置く。予定のデータは扱わない
-var APP = 'et-app-43ff409a0a65', PY = 'et-pyodide-314.0.8', FILES = ["./", "app-d6ac72402e53.zip", "app.css", "app.js", "icon.png", "page.css", "page.js", "worker.js"], PYFILES = ["pyodide-314.0.8/pyodide.mjs", "pyodide-314.0.8/pyodide.asm.mjs", "pyodide-314.0.8/pyodide.asm.wasm", "pyodide-314.0.8/python_stdlib.zip", "pyodide-314.0.8/pyodide-lock.json"];
+var APP = 'et-app-0403764661fe', PY = 'et-pyodide-314.0.8', FILES = ["./", "app-aa489418abb1.zip", "app.css", "app.js", "icon.png", "page.css", "page.js", "worker.js"], PYFILES = ["pyodide-314.0.8/pyodide.mjs", "pyodide-314.0.8/pyodide.asm.mjs", "pyodide-314.0.8/pyodide.asm.wasm", "pyodide-314.0.8/python_stdlib.zip", "pyodide-314.0.8/pyodide-lock.json"];
 self.addEventListener('install', function (e) {
   e.waitUntil((async function () {
     await (await caches.open(APP)).addAll(FILES.map(function (f) { return new Request(f, { cache: 'no-cache' }); }));
@@ -12,6 +12,16 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
     return Promise.all(ks.filter(function (k) { return (/^et-app-/.test(k) && k !== APP) || (/^et-pyodide/.test(k) && k !== PY); }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
+});
+// 通知(PCが送る)。押すと申込ページ(なければアプリ)を開く
+self.addEventListener('push', function (e) {
+  var d = {}; try { d = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.title || 'EventTracker', { body: d.body || '', tag: d.tag || undefined, data: { url: d.url || '' } }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var u = e.notification.data && e.notification.data.url;
+  e.waitUntil(self.clients.openWindow(/^https?:\/\//.test(u || '') ? u : self.registration.scope));
 });
 self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url);

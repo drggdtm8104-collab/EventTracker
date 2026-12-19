@@ -57,7 +57,7 @@ function draw(html, scroll) {
   if (head) { head.append(el('button', { type: 'button', className: 'et-sync', onclick: function () { refresh(true); } })); notes().reverse().forEach(function (n) { head.after(n); }); }
   resize = null; dirty = false;
   document.body.replaceWith(b);
-  status();
+  status(); pushButtons();
   ETpage({
     querySelector: function (q) { return document.querySelector(q); }, querySelectorAll: function (q) { return document.querySelectorAll(q); },
     addEventListener: function (t, f) { b.addEventListener(t, f); }
@@ -93,7 +93,10 @@ document.addEventListener('submit', function (e) {
   e.preventDefault();
   var f = e.target, data = {}, path = f.getAttribute('action');
   new FormData(f, e.submitter).forEach(function (v, k) { data[k] = String(v); });
-  act(async function () {
+  send(path, data);
+});
+function send(path, data) {
+  return act(async function () {
     var name = Date.now() + '-' + Math.random().toString(36).slice(2, 10).padEnd(4, '0');
     var r = await call('post', path, JSON.stringify(data), name, cookies(), cur);
     bake(r.cookies);
@@ -106,7 +109,29 @@ document.addEventListener('submit', function (e) {
     var same = r.location === cur;
     await show(r.location, { push: !same, scroll: same ? scrollY : 0, from: cur });
   });
+}
+
+// ---- 通知の受け取り(ホーム画面のアプリだけ) ----
+var canPush = home && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-push]'); if (!b) return;
+  e.preventDefault();
+  (async function () {
+    try {
+      var k = snap && JSON.parse(snap).push_key;
+      if (!k) return toast('PCの準備ができていません。少し待って「更新」してください');
+      if (await Notification.requestPermission() !== 'granted') return toast('通知が許可されていません。iPhoneの設定 > 通知 > EventTracker で許可できます');
+      var reg = await navigator.serviceWorker.ready, raw = atob(k.replace(/-/g, '+').replace(/_/g, '/')), key = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) key[i] = raw.charCodeAt(i);
+      var sub = await reg.pushManager.getSubscription();
+      if (sub && sub.options && sub.options.applicationServerKey && new Uint8Array(sub.options.applicationServerKey).join() !== key.join()) { await sub.unsubscribe(); sub = null; }
+      sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+      await send('/push', { sub: JSON.stringify(sub), app: location.origin + location.pathname.replace(/[^/]*$/, ''), back: cur });
+      toast('登録しました。数分以内にテスト通知が届きます');
+    } catch (x) { toast('通知を登録できませんでした: ' + x.message); }
+  })();
 });
+function pushButtons() { if (canPush) [].forEach.call(document.querySelectorAll('[data-push]'), function (b) { b.hidden = false; }); }
 document.addEventListener('input', function () { dirty = true; });
 addEventListener('popstate', function (e) { if (e.state && e.state.path) go(e.state.path, { scroll: e.state.y }); });
 
