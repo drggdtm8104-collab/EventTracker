@@ -28,25 +28,29 @@ document.addEventListener('submit',function(e){if(e.target.className!=='view'&&e
 document.addEventListener('keep',keep);
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a&&/^\/(?:event\/|settings)/.test(a.getAttribute('href')))keep()});
 try{var old=JSON.parse(sessionStorage.getItem(key));sessionStorage.removeItem(key);if(old&&old[0]===tabs[cur].getAttribute('href'))panes[cur].scrollTop=old[1]}catch(e){}
-// カレンダー: 月の切り替えと、日付を押したときの詳細
-var mons=[].slice.call(document.querySelectorAll('.mon')),mi=0;
+// カレンダー: 月の切り替えと、日付を押したときの詳細。左右に払えるよう、カレンダーごとに月を覚える
 function day(m,d){[].forEach.call(m.querySelectorAll('.cal>button'),function(b){b.classList.toggle('pickd',b.value===d)});
 [].forEach.call(m.querySelectorAll('.info'),function(x){var on=x.getAttribute('data-d')===d;if(on&&!x.open)x.showModal();if(!on&&x.open)x.close()})}
-function month(i){mi=i;mons.forEach(function(m,n){m.classList.toggle('on',n===i);day(m,'')});fit(mons[i])}
 // 日付の枠に3行入らない画面では、名前を減らして最後の行を「+N」にする
 function fit(m){if(!m)return;[].forEach.call(m.querySelectorAll('.cal>button.has'),function(b){
 if(b._h===undefined)b._h=b.innerHTML;else b.innerHTML=b._h;var n=+b.getAttribute('data-n');
 while(b.scrollHeight>b.clientHeight+1){var it=b.querySelectorAll('i');if(it.length<2)break;it[it.length-1].remove();
 var e=b.querySelector('em'),k=n-it.length+1;if(!e){e=document.createElement('em');b.appendChild(e)}e.textContent='+'+k;e.setAttribute('aria-label','ほか'+k+'件')}})}
-function fitOn(){fit(document.querySelector('.mon.on'))}
-fitOn();addEventListener('resize',fitOn);
-mons.forEach(function(m,i){[].forEach.call(m.querySelectorAll('.info'),function(x){x.addEventListener('close',function(){if(m.querySelector('.pickd')&&m.querySelector('.pickd').value===x.getAttribute('data-d'))day(m,'')})});
+function fitOn(){[].forEach.call(document.querySelectorAll('.mon.on'),fit)}
+var cals=[].map.call(document.querySelectorAll('.months'),function(bx){
+var c={box:bx,mons:[].slice.call(bx.querySelectorAll('.mon')),mi:0};
+c.month=function(i){c.mi=i;c.mons.forEach(function(m,n){m.classList.toggle('on',n===i);day(m,'')});fit(c.mons[i])};
+c.mons.forEach(function(m,i){[].forEach.call(m.querySelectorAll('.info'),function(x){x.addEventListener('close',function(){if(m.querySelector('.pickd')&&m.querySelector('.pickd').value===x.getAttribute('data-d'))day(m,'')})});
 m.addEventListener('click',function(e){if(e.target.className==='info')return day(m,'');var b=e.target.closest('button');if(!b)return;
-if(b.className==='prev')month(i-1);else if(b.className==='next')month(i+1);else if(b.className==='shut')day(m,'');else if(b.classList.contains('has'))day(m,b.value)});
-m.querySelector('.prev').disabled=!i;m.querySelector('.next').disabled=i===mons.length-1});
-if(mons.length){try{var at=JSON.parse(sessionStorage.getItem('cal'));sessionStorage.removeItem('cal');if(at&&mons[at[0]]){month(at[0]);day(mons[mi],at[1])}}catch(e){}
-var keepCal=function(){try{var p=mons[mi].querySelector('.pickd');sessionStorage.setItem('cal',JSON.stringify([mi,p?p.value:'']))}catch(x){}};
-document.addEventListener('keep',keepCal);document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a.gear'))keepCal()});document.querySelector('.months').addEventListener('click',function(e){if(e.target.closest('a'))keepCal()})}
+if(b.className==='prev')c.month(i-1);else if(b.className==='next')c.month(i+1);else if(b.className==='shut')day(m,'');else if(b.classList.contains('has'))day(m,b.value)});
+m.querySelector('.prev').disabled=!i;m.querySelector('.next').disabled=i===c.mons.length-1});
+return c});
+fitOn();addEventListener('resize',fitOn);
+if(cals.length){try{var at=JSON.parse(sessionStorage.getItem('cal'));sessionStorage.removeItem('cal');
+(at||[]).forEach(function(s,k){var c=cals[k];if(!c||!c.mons[s[0]])return;c.month(s[0]);if(s[1]&&c.box.closest('.pane')===panes[cur])day(c.mons[c.mi],s[1])})}catch(e){}
+var keepCal=function(){try{sessionStorage.setItem('cal',JSON.stringify(cals.map(function(c){var p=c.mons[c.mi].querySelector('.pickd');return [c.mi,p?p.value:'']})))}catch(x){}};
+document.addEventListener('keep',keepCal);document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a.gear'))keepCal()});
+cals.forEach(function(c){c.box.addEventListener('click',function(e){if(e.target.closest('a'))keepCal()})})}
 // 公演を選ぶ欄: 選ぶまでボタンを押せないようにし、まとめて選べるようにする
 [].forEach.call(document.querySelectorAll('form.many'),function(f){
 var all=f.querySelector('.all'),each=[].slice.call(f.querySelectorAll('.one')),btns=f.querySelectorAll('button:not([formnovalidate])');
