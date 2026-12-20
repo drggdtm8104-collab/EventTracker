@@ -3,7 +3,7 @@ import { loadPyodide } from './pyodide-314.0.8/pyodide.mjs';
 let phone;
 const ready = (async () => {
   const [py, app] = await Promise.all([loadPyodide({ indexURL: new URL('./pyodide-314.0.8/', self.location.href).href }),
-    fetch('app-4716c7e1618d.zip').then(r => { if (!r.ok) throw Error('アプリを読み込めません'); return r.arrayBuffer(); })]);
+    fetch('app-f60dc5e7ee1f.zip').then(r => { if (!r.ok) throw Error('アプリを読み込めません'); return r.arrayBuffer(); })]);
   py.unpackArchive(app, 'zip', { extractDir: '/home/pyodide' });
   phone = py.runPython('from eventtracker.phone import Phone\nPhone()');
 })();
