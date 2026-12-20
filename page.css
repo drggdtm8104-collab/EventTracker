@@ -19,7 +19,7 @@ h2{font-size:14.5px;margin:26px 0 8px;color:var(--sub)}a{color:var(--ac)}form{ma
 .who{color:var(--ac);font-size:12.5px;font-weight:700}
 .back{flex:none;display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-size:14.5px;font-weight:700;text-decoration:none;white-space:nowrap}
 .chip{display:inline-block;border-radius:7px;padding:2px 9px;font-size:12.5px;font-weight:700;margin:6px 6px 0 0}
-.alist{margin:8px 0;display:flex;flex-direction:column;gap:5px}.alist>.card{margin:0;border-radius:12px;padding:7px 12px;align-items:center}.alist .day{flex-basis:38px;font-size:11px}.alist .day b{font-size:18px}.alist .name{-webkit-line-clamp:1}.alist .chip{margin-top:2px}.alist .grow{flex:1;min-width:0}.alist form{flex:none}.alist .tog{min-height:32px;padding:4px 10px;font-size:12px}.paused{opacity:.6}
+.alist{margin:8px 0;display:flex;flex-direction:column;gap:5px}.alist>.card{margin:0;border-radius:12px;padding:7px 12px;align-items:center}.alist .day{flex-basis:38px;font-size:11px}.alist .day b{font-size:18px}.alist .name{-webkit-line-clamp:1}.alist .chip{margin-top:2px}.alist .grow,.crawl .grow{flex:1;min-width:0}.alist form,.crawl form{flex:none}.crawl{align-items:center;padding:6px 12px}.crawl .chip{margin:0}.alist .tog{min-height:32px;padding:4px 10px;font-size:12px}.paused{opacity:.6}
 .next{display:flex;align-items:center;gap:8px;margin-top:2px}.next .chip{margin:0;flex:none;font-size:11.5px;padding:1px 8px}.next .sub{min-width:0}
 .dim .name,.dim .day b{color:var(--sub);font-weight:400}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btns:empty{display:none}
