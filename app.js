@@ -43,18 +43,22 @@ function notes() {
   if (!home && live && !store.get('tip')) note('共有メニューの「ホーム画面に追加」で、アプリのように開けます。', '閉じる', function () { store.set('tip', '1'); this.parentNode.remove(); });
   return out;
 }
-function status() {
-  var b = document.querySelector('.et-sync'); if (!b) return;
-  var wait = pending.filter(function (x) { return !x.sent; }).length;
-  b.textContent = wait ? '未送信 ' + wait + '件 ↻' : '更新 ↻';
+function status() {   // 未送信があれば、歯車に印を付け、設定の「更新」の欄に件数を書く(ボタンの文字は変えない)
+  var wait = pending.filter(function (x) { return !x.sent; }).length, g = document.querySelector('.gear');
+  if (g) g.classList.toggle('dot', !!wait);
+  var n = document.querySelector('[data-sync-note]'); if (!n) return;
+  n.textContent = (wait ? '未送信の操作が' + wait + '件あります。通信できるようになると自動で送ります。' : 'PCからの最新の内容を受け取ります。') +
+    ' 公式サイトの確認: ' + when(info.crawled);
 }
 function draw(html, scroll) {
   var d = new DOMParser().parseFromString(html, 'text/html'), b = document.importNode(d.body, true);
   [].forEach.call(b.querySelectorAll('script'), function (s) { s.remove(); });
   document.title = d.title;
   var h1 = b.querySelector('h1');
-  var head = b.querySelector('.head') || h1;   // 更新ボタンはタイトル行の右端、お知らせはタイトル行の下
-  if (head) { head.append(el('button', { type: 'button', className: 'et-sync', onclick: function () { refresh(true); } })); notes().reverse().forEach(function (n) { head.after(n); }); }
+  var head = b.querySelector('.head') || h1;   // お知らせはタイトル行の下。更新ボタンは設定の画面の「更新」の欄
+  if (head) notes().reverse().forEach(function (n) { head.after(n); });
+  var box = b.querySelector('[data-sync]');
+  if (box) box.append(el('div', { className: 'btns' }, el('button', { type: 'button', className: 'et-sync main', textContent: '更新 ↻', onclick: function () { refresh(true); } })));
   resize = null; dirty = false;
   document.body.replaceWith(b);
   status(); pushButtons();

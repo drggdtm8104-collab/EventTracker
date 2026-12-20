@@ -26,7 +26,7 @@ var key='at:'+panes.length;
 function keep(){try{sessionStorage.setItem(key,JSON.stringify([tabs[near()].getAttribute('href'),panes[near()].scrollTop]))}catch(e){}}
 document.addEventListener('submit',function(e){if(e.target.className!=='view'&&e.target.className!=='pick')keep()});
 document.addEventListener('keep',keep);
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a&&/^\/event\//.test(a.getAttribute('href')))keep()});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a&&/^\/(?:event\/|settings)/.test(a.getAttribute('href')))keep()});
 try{var old=JSON.parse(sessionStorage.getItem(key));sessionStorage.removeItem(key);if(old&&old[0]===tabs[cur].getAttribute('href'))panes[cur].scrollTop=old[1]}catch(e){}
 // カレンダー: 月の切り替えと、日付を押したときの詳細
 var mons=[].slice.call(document.querySelectorAll('.mon')),mi=0;
@@ -46,7 +46,7 @@ if(b.className==='prev')month(i-1);else if(b.className==='next')month(i+1);else 
 m.querySelector('.prev').disabled=!i;m.querySelector('.next').disabled=i===mons.length-1});
 if(mons.length){try{var at=JSON.parse(sessionStorage.getItem('cal'));sessionStorage.removeItem('cal');if(at&&mons[at[0]]){month(at[0]);day(mons[mi],at[1])}}catch(e){}
 var keepCal=function(){try{var p=mons[mi].querySelector('.pickd');sessionStorage.setItem('cal',JSON.stringify([mi,p?p.value:'']))}catch(x){}};
-document.addEventListener('keep',keepCal);document.querySelector('.months').addEventListener('click',function(e){if(e.target.closest('a'))keepCal()})}
+document.addEventListener('keep',keepCal);document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a.gear'))keepCal()});document.querySelector('.months').addEventListener('click',function(e){if(e.target.closest('a'))keepCal()})}
 // 公演を選ぶ欄: 選ぶまでボタンを押せないようにし、まとめて選べるようにする
 [].forEach.call(document.querySelectorAll('form.many'),function(f){
 var all=f.querySelector('.all'),each=[].slice.call(f.querySelectorAll('.one')),btns=f.querySelectorAll('button:not([formnovalidate])');
