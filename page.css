@@ -23,6 +23,7 @@ h2{font-size:14.5px;margin:26px 0 8px;color:var(--sub)}a{color:var(--ac)}form{ma
 .next{display:flex;align-items:center;gap:8px;margin-top:2px}.next .chip{margin:0;flex:none;font-size:11.5px;padding:1px 8px}.next .sub{min-width:0}
 .dim .name,.dim .day b{color:var(--sub);font-weight:400}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btns.tools{gap:6px}.btns.tools>.btn{padding:0 10px}.btns.tools>.btn.main{flex:none;font-weight:400}.btns:empty{display:none}
+.btns.one{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.btns.one>form{display:contents}.btns.one .btn,.btns.one button{min-width:0;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btn,button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13.5px;text-decoration:none;cursor:pointer}
 .btn.main,button.main{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}.btns>.btn.main{flex:1 0 auto}.btns.wide>.btn.main{flex:1 0 100%}.btns.wide>button{flex:1 0 auto}
 select,input,textarea{font:inherit;font-size:16px;min-height:44px;width:100%;min-width:0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
