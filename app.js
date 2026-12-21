@@ -242,6 +242,18 @@ else {
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
   setInterval(function () { if (!document.hidden) refresh(); }, 300000);
 }
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+// アプリ本体の更新: 新しい版が届いたら、その場で読み込み直す(立ち上げ直しを2回しなくてよいように)。
+// 入力中なら、画面を離れたときに読み込み直す。アプリに戻ったときにも新しい版がないか確かめる
+if ('serviceWorker' in navigator) {
+  var hadWorker = !!navigator.serviceWorker.controller, reloading = false;
+  var renew = function () { if (reloading) return; if (dirty && !document.hidden) return; reloading = true; location.reload(); };
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadWorker) { hadWorker = true; return; }   // 初めて入れたときは読み込み直さない
+    renew(); if (!reloading) document.addEventListener('visibilitychange', function () { if (document.hidden) renew(); });
+  });
+  navigator.serviceWorker.register('sw.js').then(function (reg) {
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); });
+  }).catch(function () {});
+}
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
 })();
