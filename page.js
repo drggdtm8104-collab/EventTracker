@@ -35,7 +35,7 @@ function day(m,d){[].forEach.call(m.querySelectorAll('.cal>button'),function(b){
 function fit(m){if(!m)return;[].forEach.call(m.querySelectorAll('.cal>button.has'),function(b){
 if(b._h===undefined)b._h=b.innerHTML;else b.innerHTML=b._h;var n=+b.getAttribute('data-n');
 while(b.scrollHeight>b.clientHeight+1){var it=b.querySelectorAll('i');if(it.length<2)break;it[it.length-1].remove();
-var e=b.querySelector('em'),k=n-it.length+1;if(!e){e=document.createElement('em');b.appendChild(e)}e.textContent='+'+k;e.setAttribute('aria-label','ほか'+k+'件')}})}
+var e=b.querySelector('em'),k=n-it.length+1;if(!e){e=b.ownerDocument.createElement('em');b.appendChild(e)}e.textContent='+'+k;e.setAttribute('aria-label','ほか'+k+'件')}})}
 function fitOn(){[].forEach.call(document.querySelectorAll('.mon.on'),fit)}
 var cals=[].map.call(document.querySelectorAll('.months'),function(bx){
 var c={box:bx,mons:[].slice.call(bx.querySelectorAll('.mon')),mi:0};
@@ -44,6 +44,11 @@ c.mons.forEach(function(m,i){[].forEach.call(m.querySelectorAll('.info'),functio
 m.addEventListener('click',function(e){if(e.target.className==='info')return day(m,'');var b=e.target.closest('button');if(!b)return;
 if(b.className==='prev')c.month(i-1);else if(b.className==='next')c.month(i+1);else if(b.className==='shut')day(m,'');else if(b.classList.contains('has'))day(m,b.value)});
 m.querySelector('.prev').disabled=!i;m.querySelector('.next').disabled=i===c.mons.length-1});
+// 年月を押すと、月の一覧から選べる(iPhoneではくるくる回して選ぶ)
+var names=c.mons.map(function(m){var b=m.querySelector('.turn b');return b.firstChild.textContent+(b.querySelector('small')?'  '+b.querySelector('small').textContent:'')});
+c.mons.forEach(function(m,i){var s=m.ownerDocument.createElement('select');s.className='ym';s.setAttribute('aria-label','年月を選ぶ');
+names.forEach(function(t,k){s.add(new Option(t,k))});s.selectedIndex=i;s.addEventListener('change',function(){var k=+s.value;s.selectedIndex=i;c.month(k)});
+m.querySelector('.turn b').appendChild(s)});
 return c});
 fitOn();addEventListener('resize',fitOn);
 if(cals.length){try{var at=JSON.parse(sessionStorage.getItem('cal'));sessionStorage.removeItem('cal');
