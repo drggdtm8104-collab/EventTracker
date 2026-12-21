@@ -44,11 +44,18 @@ c.mons.forEach(function(m,i){[].forEach.call(m.querySelectorAll('.info'),functio
 m.addEventListener('click',function(e){if(e.target.className==='info')return day(m,'');var b=e.target.closest('button');if(!b)return;
 if(b.className==='prev')c.month(i-1);else if(b.className==='next')c.month(i+1);else if(b.className==='shut')day(m,'');else if(b.classList.contains('has'))day(m,b.value)});
 m.querySelector('.prev').disabled=!i;m.querySelector('.next').disabled=i===c.mons.length-1});
-// 年月を押すと、月の一覧から選べる(iPhoneではくるくる回して選ぶ)
-var names=c.mons.map(function(m){var b=m.querySelector('.turn b');return b.firstChild.textContent+(b.querySelector('small')?'  '+b.querySelector('small').textContent:'')});
-c.mons.forEach(function(m,i){var s=m.ownerDocument.createElement('select');s.className='ym';s.setAttribute('aria-label','年月を選ぶ');
-names.forEach(function(t,k){s.add(new Option(t,k))});s.selectedIndex=i;s.addEventListener('change',function(){var k=+s.value;s.selectedIndex=i;c.month(k)});
-m.querySelector('.turn b').appendChild(s)});
+// 年月を押すと、回して選ぶ欄を開く。真ん中で止まった月を「決定」で表示する
+var wb=bx.querySelector('.wheelbox');
+if(wb){var list=wb.querySelector('.list'),ws=[].slice.call(list.children),wi=0;
+var step=function(){return ws[0].offsetHeight||44};
+var mark=function(){wi=Math.max(0,Math.min(ws.length-1,Math.round(list.scrollTop/step())));ws.forEach(function(w,k){w.classList.toggle('on',k===wi)})};
+list.addEventListener('scroll',mark,{passive:true});
+ws.forEach(function(w,k){w.addEventListener('click',function(){list.scrollTo({top:k*step(),behavior:'smooth'})})});
+var open=function(){wb.showModal();list.scrollTop=c.mi*step();mark()};
+c.mons.forEach(function(m){var y=m.querySelector('.turn .ym');y.addEventListener('click',open);y.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
+wb.querySelector('.pickym').addEventListener('click',function(){mark();wb.close();c.month(wi)});
+wb.querySelector('.shut').addEventListener('click',function(){wb.close()});
+wb.addEventListener('click',function(e){if(e.target===wb)wb.close()})}
 return c});
 fitOn();addEventListener('resize',fitOn);
 if(cals.length){try{var at=JSON.parse(sessionStorage.getItem('cal'));sessionStorage.removeItem('cal');
