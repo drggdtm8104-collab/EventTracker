@@ -1,5 +1,7 @@
 window.ETpage=function(document,history,addEventListener){
 (function(){
+// メモ: 書き終えて欄を離れたら保存する
+[].forEach.call(document.querySelectorAll('[data-autosave]'),function(t){t.addEventListener('change',function(){t.form.requestSubmit()})});
 var box=document.querySelector('.swipe');if(!box)return;
 // アーティストの絞り込み: 選んだあとも開いたままにし、外を押したら閉じる
 var pk=document.querySelector('.picker');
