@@ -1,5 +1,5 @@
 // 圏外でも開けるように、アプリ本体をスマホに置く。予定のデータは扱わない
-var APP = 'et-app-3731ef524231', PY = 'et-pyodide-314.0.8', FILES = ["./", "app-198eeb35bd1b.zip", "app.css", "app.js", "icon.png", "page.css", "page.js", "worker.js"], PYFILES = ["pyodide-314.0.8/pyodide.mjs", "pyodide-314.0.8/pyodide.asm.mjs", "pyodide-314.0.8/pyodide.asm.wasm", "pyodide-314.0.8/python_stdlib.zip", "pyodide-314.0.8/pyodide-lock.json"];
+var APP = 'et-app-554c87704f4b', PY = 'et-pyodide-314.0.8', FILES = ["./", "app-04b93549555d.zip", "app.css", "app.js", "icon.png", "page.css", "page.js", "worker.js"], PYFILES = ["pyodide-314.0.8/pyodide.mjs", "pyodide-314.0.8/pyodide.asm.mjs", "pyodide-314.0.8/pyodide.asm.wasm", "pyodide-314.0.8/python_stdlib.zip", "pyodide-314.0.8/pyodide-lock.json"];
 self.addEventListener('install', function (e) {
   e.waitUntil((async function () {
     await (await caches.open(APP)).addAll(FILES.map(function (f) { return new Request(f, { cache: 'no-cache' }); }));
