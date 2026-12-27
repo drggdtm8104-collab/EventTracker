@@ -50,6 +50,8 @@ function status() {   // 未送信があれば、歯車に印を付け、設定�
   n.textContent = (wait ? '未送信の操作が' + wait + '件あります。通信できるようになると自動で送ります。' : 'PCからの最新の内容を受け取ります。') +
     ' 公式サイトの確認: ' + when(info.crawled);
 }
+function getY() { var m = document.querySelector('main.solo'); return m ? m.scrollTop : scrollY; }
+function setY(y) { var m = document.querySelector('main.solo'); if (m) m.scrollTop = y || 0; else scrollTo(0, y || 0); }
 function draw(html, scroll) {
   var d = new DOMParser().parseFromString(html, 'text/html'), b = document.importNode(d.body, true);
   [].forEach.call(b.querySelectorAll('script'), function (s) { s.remove(); });
@@ -66,7 +68,7 @@ function draw(html, scroll) {
     querySelector: function (q) { return document.querySelector(q); }, querySelectorAll: function (q) { return document.querySelectorAll(q); },
     addEventListener: function (t, f) { b.addEventListener(t, f); }
   }, { replaceState: function (a, t, u) { cur = u; history.replaceState({ path: u }, ''); } }, function (t, f) { resize = f; });
-  scrollTo(0, scroll || 0);
+  setY(scroll);
 }
 addEventListener('resize', function () { if (resize) resize(); });
 function cookies() { return Object.keys(jar).map(function (k) { return k + '=' + jar[k]; }).join('; '); }
@@ -78,7 +80,7 @@ async function show(path, opt) {
   opt = opt || {};
   var r = await call('get', path, cookies(), opt.from || '');
   bake(r.cookies);
-  if (opt.push) { history.replaceState({ path: cur, y: scrollY }, ''); history.pushState({ path: path }, ''); } else history.replaceState({ path: path }, '');
+  if (opt.push) { history.replaceState({ path: cur, y: getY() }, ''); history.pushState({ path: path }, ''); } else history.replaceState({ path: path }, '');
   cur = path; draw(r.html, opt.scroll);
   if (path === '/') store.set('html', r.html);
 }
@@ -109,9 +111,9 @@ function send(path, data) {
       if (!store.set('ops', JSON.stringify(pending))) toast('スマホの空き容量が足りず、操作を保存できませんでした');
       flush();
     }
-    if (r.status !== 303) { history.replaceState({ path: cur, y: scrollY }, ''); history.pushState({ path: cur }, ''); return draw(r.html); }
+    if (r.status !== 303) { history.replaceState({ path: cur, y: getY() }, ''); history.pushState({ path: cur }, ''); return draw(r.html); }
     var same = r.location === cur;
-    await show(r.location, { push: !same, scroll: same ? scrollY : 0, from: cur });
+    await show(r.location, { push: !same, scroll: same ? getY() : 0, from: cur });
   });
 }
 
@@ -198,7 +200,7 @@ function refresh(asked) {
           var first = !live; live = true;
           // 入力中や詳細を開いているときは、次に画面を移ったときに入れ替える
           if (first || !(dirty || document.querySelector('details[open]'))) {
-            var y = scrollY; if (!first) document.body.dispatchEvent(new CustomEvent('keep'));
+            var y = getY(); if (!first) document.body.dispatchEvent(new CustomEvent('keep'));
             await swap(); await show(cur, { scroll: y });
           }
         });
@@ -206,7 +208,7 @@ function refresh(asked) {
       if (asked) toast(!sent ? '送信できていない操作があります' : '最新です。公式サイトの確認 ' + when(info.crawled));
     } catch (e) {
       if (badKey && !live) return setup('この鍵ではデータを読めませんでした。');
-      if (badKey) { if (asked) toast('鍵が使えません'); if (!document.querySelector('.et-key') && !dirty) inTurn(function () { return show(cur, { scroll: scrollY }); }); }
+      if (badKey) { if (asked) toast('鍵が使えません'); if (!document.querySelector('.et-key') && !dirty) inTurn(function () { return show(cur, { scroll: getY() }); }); }
       else if (asked || !live) toast(e instanceof TypeError || e.name === 'TimeoutError' ? '通信できません。前回の内容を表示しています' : e.message);
     } finally { refreshing = null; bar.hidden = true; status(); }
   })());
